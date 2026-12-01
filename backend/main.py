@@ -9,6 +9,7 @@ import pandas as pd
 from pydantic import BaseModel, Field
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 
 # --------------------------------------------------
@@ -83,7 +84,22 @@ app = FastAPI(
 
 
 # --------------------------------------------------
-# 5. Startup Event
+# 5. CORS Configuration
+# --------------------------------------------------
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://factory-guardian-frontend.vercel.app"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# --------------------------------------------------
+# 6. Startup Event
 # --------------------------------------------------
 
 @app.on_event("startup")
@@ -94,7 +110,7 @@ async def startup_event():
 
 
 # --------------------------------------------------
-# 6. Global Exception Handler
+# 7. Global Exception Handler
 # --------------------------------------------------
 
 @app.exception_handler(Exception)
@@ -112,7 +128,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 
 # --------------------------------------------------
-# 7. Home Route
+# 8. Home Route
 # --------------------------------------------------
 
 @app.get("/")
@@ -125,7 +141,7 @@ def home():
 
 
 # --------------------------------------------------
-# 8. Health Check Route
+# 9. Health Check Route
 # --------------------------------------------------
 
 @app.get("/health")
@@ -138,7 +154,7 @@ def health_check():
 
 
 # --------------------------------------------------
-# 9. RUL Prediction Route
+# 10. RUL Prediction Route
 # --------------------------------------------------
 
 @app.post("/predict")
