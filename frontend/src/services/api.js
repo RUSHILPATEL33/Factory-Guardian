@@ -1,0 +1,53 @@
+import axios from "axios";
+
+export const DEFAULT_API_URL = "http://127.0.0.1:8000";
+export const API_URL_KEY = "factory-guardian-api-url";
+export const API_CONFIG_EVENT = "factory-guardian-api-config-changed";
+
+export function getApiBaseUrl() {
+  return (localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL).replace(/\/+$/, "");
+}
+
+const client = axios.create({ timeout: 12000 });
+
+function getRequestUrl(path, baseUrl = getApiBaseUrl()) {
+  const configuredUrl = baseUrl.replace(/\/+$/, "");
+  const requestBase = import.meta.env.DEV && configuredUrl === DEFAULT_API_URL ? "/__api" : configuredUrl;
+  return `${requestBase}${path}`;
+}
+
+export async function checkApiHealth(baseUrl) {
+  const response = await client.get(getRequestUrl("/health", baseUrl));
+  return response.data;
+}
+
+export async function predictRul(payload) {
+  const response = await client.post(getRequestUrl("/predict"), payload);
+  const result = response.data;
+  if (
+    result?.status !== "success" ||
+    !Number.isFinite(Number(result.predicted_rul)) ||
+    typeof result.health_status !== "string" ||
+    typeof result.recommendation !== "string"
+  ) {
+    throw new Error("The prediction service returned an unexpected response.");
+  }
+  return result;
+}
+
+export function getApiErrorMessage(error) {
+  if (error.code === "ECONNABORTED") {
+    return "The request timed out. Check that the backend is running and try again.";
+  }
+  if (error.response) {
+    const detail = error.response.data?.detail;
+    if (Array.isArray(detail)) {
+      return detail.map((item) => `${item.loc?.at(-1) || "Input"}: ${item.msg}`).join(" · ");
+    }
+    return error.response.data?.message || error.response.data?.detail || `Backend returned status ${error.response.status}.`;
+  }
+  if (error.request) {
+    return "Could not reach the backend. Check the API URL and confirm the FastAPI server is running.";
+  }
+  return error.message || "An unexpected error occurred.";
+}
