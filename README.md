@@ -9,6 +9,13 @@ The project combines a trained regression model, FastAPI backend, and React dash
 
 ---
 
+## Live Demo
+
+- **Frontend Dashboard:** https://factory-guardian-frontend.vercel.app
+- **Backend API:** https://factory-guardian-yhb7-rho.vercel.app
+- **API Documentation (Swagger):** https://factory-guardian-yhb7-rho.vercel.app/docs
+- **API Health Check:** https://factory-guardian-yhb7-rho.vercel.app/health
+
 ## Overview
 
 Unexpected equipment failures can lead to operational disruptions and expensive maintenance.
@@ -139,6 +146,7 @@ python -m venv venv
 Activate the environment:
 
 **Windows PowerShell**
+
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
