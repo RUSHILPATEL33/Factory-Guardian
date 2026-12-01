@@ -1,6 +1,7 @@
 import axios from "axios";
 
-export const DEFAULT_API_URL = "http://127.0.0.1:8000";
+export const DEFAULT_API_URL =
+  "https://factory-guardian-yhb7-rho.vercel.app";
 export const API_URL_KEY = "factory-guardian-api-url";
 export const API_CONFIG_EVENT = "factory-guardian-api-config-changed";
 
