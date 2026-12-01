@@ -1,2 +1,17 @@
+
+[project]
+name = "factory-guardian"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "joblib",
+    "pandas",
+    "numpy",
+    "scikit-learn==1.6.1"
+]
+
 [tool.vercel]
 entrypoint = "backend.main:app"
