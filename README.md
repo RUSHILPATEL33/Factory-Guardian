@@ -25,8 +25,6 @@ The system provides:
 
 ## Dashboard Preview
 
-## Dashboard Preview
-
 ![Factory Guardian Dashboard](screenshots/dashboard.png)
 
 ## Tech Stack
