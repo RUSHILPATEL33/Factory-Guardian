@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { AlertCircle, ArrowRight, Check, ChevronDown, CircleGauge, RotateCcw, Send, ShieldCheck, Sparkles } from "lucide-react";
-import { getApiErrorMessage, predictRul } from "../services/api";
+import { AlertCircle, ArrowRight, Check, ChevronDown, CircleGauge, Download, RotateCcw, Send, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { getApiErrorMessage, predictBatch, predictRul } from "../services/api";
 import { usePredictionHistory } from "../hooks/usePredictionHistory";
 import { useToast } from "../components/common/Toast";
 import StatusBadge from "../components/common/StatusBadge";
@@ -88,6 +88,8 @@ export default function Prediction() {
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
   const [record, setRecord] = useState(null);
+  const [batchLoading, setBatchLoading] = useState(false);
+  const [batchResult, setBatchResult] = useState(null);
   const { savePrediction } = usePredictionHistory();
   const toast = useToast();
 
@@ -109,6 +111,49 @@ export default function Prediction() {
     setRecord(null);
   };
 
+  function downloadTemplate() {
+    const headers = ["cycle", "op_setting_1", "op_setting_2", "op_setting_3", ...Array.from({ length: 21 }, (_, index) => `sensor_${index + 1}`)];
+    const blob = new Blob([`${headers.join(",")}\n${Object.keys(exampleInput).map((key) => exampleInput[key]).join(",")}\n`], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "factory-guardian-template.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function uploadBatch(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBatchLoading(true);
+    setBatchResult(null);
+    try {
+      const text = await file.text();
+      const rows = text.trim().split(/\r?\n/).filter(Boolean);
+      if (rows.length < 2) throw new Error("The CSV must contain a header row and at least one data row.");
+      const headers = rows[0].split(",").map((header) => header.trim());
+      const required = ["cycle", "op_setting_1", "op_setting_2", "op_setting_3", ...Array.from({ length: 21 }, (_, index) => `sensor_${index + 1}`)];
+      const missing = required.filter((header) => !headers.includes(header));
+      if (missing.length) throw new Error(`Missing CSV columns: ${missing.join(", ")}`);
+      const items = rows.slice(1).map((row) => {
+        const columns = row.split(",").map((value) => value.trim());
+        const item = Object.fromEntries(headers.map((header, index) => [header, Number(columns[index])]));
+        return item;
+      });
+      if (items.length > 500) throw new Error("CSV batch size cannot exceed 500 rows.");
+      const response = await predictBatch(items);
+      setBatchResult(response);
+      toast(`${response.count} batch predictions completed and saved.`, "success");
+    } catch (error) {
+      const message = error.response ? getApiErrorMessage(error) : error.message;
+      setFormError(message);
+      toast(message, "error");
+    } finally {
+      setBatchLoading(false);
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
     const nextErrors = validate(values);
@@ -124,9 +169,9 @@ export default function Prediction() {
     setRecord(null);
     try {
       const response = await predictRul(payload);
-      const saved = savePrediction(response, payload);
+      const saved = await savePrediction(response, payload);
       setRecord(saved);
-      toast("RUL prediction completed and saved to local history.", "success");
+      toast("RUL prediction completed and saved to server history.", "success");
     } catch (error) {
       const message = getApiErrorMessage(error);
       setFormError(message);
@@ -146,6 +191,15 @@ export default function Prediction() {
       <div className="prediction-layout">
         <form className="prediction-form panel" onSubmit={submit} noValidate>
           <div className="form-top"><div><h3>Engine input parameters</h3><p>All 25 fields are required by the prediction API.</p></div><button type="button" className="text-link fill-example" onClick={() => { setValues(Object.fromEntries(Object.entries(exampleInput).map(([key, value]) => [key, String(value)]))); setErrors({}); setFormError(""); setRecord(null); }}><Sparkles size={14} /> Fill example</button></div>
+
+          <div className="batch-tools">
+            <div><strong>Batch prediction</strong><span>Upload a CSV with 25 model columns.</span></div>
+            <button type="button" className="text-link" onClick={downloadTemplate}><Download size={14} /> Template</button>
+            <label className="button button-secondary batch-upload">
+              <Upload size={14} /> {batchLoading ? "Processing..." : "Upload CSV"}
+              <input type="file" accept=".csv,text/csv" onChange={uploadBatch} disabled={batchLoading} />
+            </label>
+          </div>
 
           <section className="form-section">
             <div className="form-section-head"><span className="form-section-number">01</span><div><h4>Operating cycle</h4><p>Engine age at the time of this sensor reading.</p></div></div>
@@ -176,6 +230,19 @@ export default function Prediction() {
               <div className="placeholder-item"><span className="placeholder-check"><Check size={12} /></span> Predicted remaining useful life</div>
               <div className="placeholder-item"><span className="placeholder-check"><Check size={12} /></span> Engine health classification</div>
               <div className="placeholder-item"><span className="placeholder-check"><Check size={12} /></span> Model recommendation</div>
+            </div>
+          )}
+          {batchResult && (
+            <div className="batch-result panel">
+              <strong>{batchResult.count} batch predictions saved</strong>
+              <div className="batch-result-list">
+                {batchResult.predictions.slice(0, 5).map((prediction) => (
+                  <span key={prediction.id}>
+                    Row {prediction.row}: <b>{prediction.result.predicted_rul} cycles</b> · {prediction.result.health_status}
+                  </span>
+                ))}
+              </div>
+              {batchResult.count > 5 && <span>Showing 5 of {batchResult.count} results.</span>}
             </div>
           )}
           <div className="threshold-card panel"><div className="threshold-title"><ShieldCheck size={16} /><strong>Health thresholds</strong></div><div className="threshold-row"><StatusBadge status="Healthy" /><span>More than 75 cycles</span></div><div className="threshold-row"><StatusBadge status="Warning" /><span>31–75 cycles</span></div><div className="threshold-row"><StatusBadge status="Critical" /><span>0–30 cycles</span></div><small>Classification thresholds are defined by the backend model service.</small></div>

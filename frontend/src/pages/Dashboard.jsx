@@ -86,7 +86,7 @@ export default function Dashboard() {
         <MetricCard label="Average predicted RUL" value={avgRul ? `${avgRul} cycles` : "83.6 cycles"} note={avgRul ? `From ${history.length} local prediction${history.length === 1 ? "" : "s"}` : "Illustrative sample · not live API data"} icon={CircleGauge} tone="blue" />
         <div className="metric-callout">
           <div className="callout-ornament"><Sparkles size={16} /></div>
-          <div><strong>{history.length ? `${history.length} local prediction${history.length === 1 ? "" : "s"} saved` : "Ready for your first prediction"}</strong><span>{history.length ? "Browser-stored results are available in your prediction history." : "Submit sensor readings to get an RUL estimate from your model."}</span></div>
+          <div><strong>{history.length ? `${history.length} server prediction${history.length === 1 ? "" : "s"} saved` : "Ready for your first prediction"}</strong><span>{history.length ? "Backend-stored results are available in your prediction history." : "Submit sensor readings to get an RUL estimate from your model."}</span></div>
           <Link className="callout-link" to={history.length ? "/history" : "/prediction"} aria-label={history.length ? "View prediction history" : "Start a prediction"}><ArrowRight size={18} /></Link>
         </div>
       </section>
@@ -125,7 +125,7 @@ export default function Dashboard() {
       </section>
 
       <section className="panel activity-panel">
-        <div className="panel-heading activity-heading"><div><h3>Recent prediction activity</h3><p>Successful predictions saved in this browser</p></div><Link className="text-link" to="/history">View history <ArrowRight size={14} /></Link></div>
+        <div className="panel-heading activity-heading"><div><h3>Recent prediction activity</h3><p>Successful predictions saved by the backend</p></div><Link className="text-link" to="/history">View history <ArrowRight size={14} /></Link></div>
         {recent.length ? (
           <div className="activity-list">
             {recent.map((row) => <Link className="activity-item" key={row.id} to="/history"><div className="activity-symbol"><CircleGauge size={17} /></div><div className="activity-main"><strong>RUL prediction completed</strong><span><Clock3 size={12} />{fmt(row.createdAt)}</span></div><div className="activity-rul"><strong>{Number(row.result.predicted_rul).toFixed(2)}</strong><small>cycles</small></div><StatusBadge status={row.result.health_status} /><ArrowRight className="activity-arrow" size={16} /></Link>)}

@@ -36,6 +36,31 @@ export async function predictRul(payload) {
   return result;
 }
 
+export async function predictBatch(items) {
+  const response = await client.post(getRequestUrl("/predictions/batch"), { items });
+  if (response.data?.status !== "success" || !Array.isArray(response.data.predictions)) {
+    throw new Error("The prediction service returned an unexpected batch response.");
+  }
+  return response.data;
+}
+
+export async function getPredictions(limit = 100) {
+  const response = await client.get(getRequestUrl(`/predictions?limit=${limit}`));
+  return Array.isArray(response.data?.predictions) ? response.data.predictions : [];
+}
+
+export async function deletePrediction(id) {
+  await client.delete(getRequestUrl(`/predictions/${id}`));
+}
+
+export async function clearPredictions() {
+  await client.delete(getRequestUrl("/predictions"));
+}
+
+export function getPredictionsExportUrl() {
+  return `${getRequestUrl("/predictions/export")}`;
+}
+
 export function getApiErrorMessage(error) {
   if (error.code === "ECONNABORTED") {
     return "The request timed out. Check that the backend is running and try again.";

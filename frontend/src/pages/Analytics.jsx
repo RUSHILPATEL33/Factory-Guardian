@@ -51,13 +51,13 @@ export default function Analytics() {
   return (
     <div className="page-stack">
       <section className="welcome-row compact-welcome">
-        <div><div className="section-kicker"><span className="kicker-line" /> MODEL INSIGHTS</div><h2 className="page-heading">Analytics</h2><p className="page-subtitle">Explore prediction patterns and sensor profiles from assessments stored in this browser.</p></div>
+        <div><div className="section-kicker"><span className="kicker-line" /> MODEL INSIGHTS</div><h2 className="page-heading">Analytics</h2><p className="page-subtitle">Explore prediction patterns and sensor profiles from assessments stored by the backend.</p></div>
         <div className="analytics-total"><span>{history.length}</span><small>local predictions</small></div>
       </section>
 
       <div className={`analytics-scope ${hasData ? "analytics-local" : ""}`}>
         {hasData ? <Database size={16} /> : <Info size={16} />}
-        <span>{hasData ? "Charts use successful predictions saved in this browser. The backend does not provide historical analytics." : "No local predictions yet. Charts show illustrative sample data only; the backend does not provide historical analytics."}</span>
+        <span>{hasData ? "Charts use successful predictions saved by the backend." : "No server predictions yet. Charts show illustrative sample data only."}</span>
         <span className="analytics-scope-tag">{hasData ? "LOCAL DATA" : "DEMO DATA"}</span>
       </div>
 
@@ -86,7 +86,7 @@ export default function Analytics() {
           <div className="chart-legend-row"><span><i className="legend-dot teal-dot" />Sensor value (native scale)</span><span className="chart-footnote">Scales vary by sensor</span></div>
         </ChartCard>
       </section>
-      <div className="analytics-footnote"><Activity size={14} /> No analytics are fetched from the server. Locally stored records remain on this device only.</div>
+      <div className="analytics-footnote"><Activity size={14} /> Analytics are calculated from server-persisted prediction records.</div>
     </div>
   );
 }

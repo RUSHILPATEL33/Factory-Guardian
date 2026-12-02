@@ -26,3 +26,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local application data
+data/prediction_history.db

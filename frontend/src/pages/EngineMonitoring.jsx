@@ -23,12 +23,12 @@ export default function EngineMonitoring() {
 
       <div className="scope-card">
         <div className="scope-icon"><Radio size={18} /></div>
-        <div className="scope-copy"><strong>Individual predictions, not live monitoring</strong><span>The FastAPI service exposes a single-engine prediction endpoint; it does not stream sensor data or provide a fleet inventory. Records below are successful assessments saved locally in this browser.</span></div>
+        <div className="scope-copy"><strong>Individual predictions, not live monitoring</strong><span>The FastAPI service exposes single-engine and batch prediction endpoints; it does not stream sensor data or provide a fleet inventory. Records below are successful assessments saved by the backend.</span></div>
         <span className="scope-pill"><span /> API SCOPE</span>
       </div>
 
       <section className="panel table-panel">
-        <div className="panel-heading activity-heading"><div><h3>Saved engine assessments</h3><p>{history.length} local result{history.length === 1 ? "" : "s"} · not a server-side fleet list</p></div><span className="local-storage-chip"><Cpu size={13} /> BROWSER STORAGE</span></div>
+        <div className="panel-heading activity-heading"><div><h3>Saved engine assessments</h3><p>{history.length} server result{history.length === 1 ? "" : "s"} · not a live fleet list</p></div><span className="local-storage-chip"><Cpu size={13} /> SERVER STORAGE</span></div>
         {history.length ? (
           <div className="table-scroll"><table className="data-table"><thead><tr><th>Assessment</th><th>Predicted RUL</th><th>Health status</th><th>Operating cycle</th><th>Assessment time</th><th /></tr></thead><tbody>
             {history.map((item, index) => <tr key={item.id}>

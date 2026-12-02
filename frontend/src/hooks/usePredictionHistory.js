@@ -1,52 +1,50 @@
 import { useCallback, useEffect, useState } from "react";
-
-export const HISTORY_KEY = "factory-guardian-predictions";
-
-function readHistory() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
+import { clearPredictions, deletePrediction as deleteServerPrediction, getPredictions } from "../services/api";
 
 export function usePredictionHistory() {
-  const [history, setHistory] = useState(readHistory);
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    const refresh = () => setHistory(readHistory());
-    window.addEventListener("storage", refresh);
-    window.addEventListener("factory-guardian-history-changed", refresh);
-    return () => {
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("factory-guardian-history-changed", refresh);
-    };
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setHistory(await getPredictions());
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || "Could not load server prediction history.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const savePrediction = useCallback((prediction, input) => {
-    const record = {
-      id: crypto.randomUUID(),
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const savePrediction = useCallback(async (prediction, input) => {
+    if (!prediction?.id) {
+      await refresh();
+      throw new Error("Prediction was not persisted to server history.");
+    }
+    await refresh();
+    return {
+      id: prediction.id,
       createdAt: new Date().toISOString(),
       input,
       result: prediction,
     };
-    const next = [record, readHistory()].flat().slice(0, 100);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("factory-guardian-history-changed"));
-    return record;
-  }, []);
+  }, [refresh]);
 
-  const deletePrediction = useCallback((id) => {
-    const next = readHistory().filter((record) => record.id !== id);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("factory-guardian-history-changed"));
-  }, []);
+  const deletePrediction = useCallback(async (id) => {
+    await deleteServerPrediction(id);
+    await refresh();
+  }, [refresh]);
 
-  const clearHistory = useCallback(() => {
-    localStorage.removeItem(HISTORY_KEY);
-    window.dispatchEvent(new Event("factory-guardian-history-changed"));
-  }, []);
+  const clearHistory = useCallback(async () => {
+    await clearPredictions();
+    await refresh();
+  }, [refresh]);
 
-  return { history, savePrediction, deletePrediction, clearHistory };
+  return { history, loading, error, refresh, savePrediction, deletePrediction, clearHistory };
 }

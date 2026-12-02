@@ -104,7 +104,7 @@ export default function Settings() {
         <div className="about-grid"><div><span>APPLICATION</span><strong>Factory Guardian</strong></div><div><span>VERSION</span><strong>1.0.0</strong></div><div><span>MODEL DATASET</span><strong>NASA C-MAPSS · FD001</strong></div><div><span>MODEL OUTPUT</span><strong>Remaining useful life · cycles</strong></div></div>
         <div className="about-footer"><span><span className="about-brand-mark">FG</span> Detect. Predict. Prevent.</span><span><ExternalLink size={13} /> Backend is separately managed</span></div>
       </section>
-      <div className="settings-disclaimer"><AlertCircle size={14} /> API URL, theme, and prediction history are stored locally in this browser. Avoid sharing devices if these records are sensitive.</div>
+      <div className="settings-disclaimer"><AlertCircle size={14} /> API URL and theme preferences are stored locally in this browser. Prediction history is persisted by the configured backend.</div>
     </div>
   );
 }
